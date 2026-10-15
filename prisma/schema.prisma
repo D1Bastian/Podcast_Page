@@ -1,0 +1,36 @@
+// Prisma schema for podcast application
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Account {
+  id        String   @id @default(uuid())
+  email     String   @unique
+  name      String?
+  podcasts  Podcast[]
+}
+
+model Podcast {
+  id        String   @id @default(uuid())
+  accountId String
+  account   Account  @relation(fields: [accountId], references: [id])
+  title     String
+  description String?
+  episodes  Episode[]
+}
+
+model Episode {
+  id        String   @id @default(uuid())
+  podcastId String
+  podcast   Podcast  @relation(fields: [podcastId], references: [id])
+  title     String
+  description String?
+  audioUrl  String   // URL to the file in R2
+  duration  Int?     // in seconds
+  publishedAt DateTime @default(now())
+}
